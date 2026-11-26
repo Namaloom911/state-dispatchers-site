@@ -1,0 +1,31 @@
+name: Sync from bot-killer-dot
+
+# Pulls new commits from bot-killer-dot/state-dispatchers into this fork's main.
+# Vercel is linked to this fork, so every sync that brings changes deploys
+# www.statedispatchers.com. GitHub runs schedules at most every 5 minutes.
+# No secrets needed: it uses the built-in GITHUB_TOKEN.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge upstream main into this fork
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          result=$(gh api -X POST "repos/${{ github.repository }}/merge-upstream" -f branch=main)
+          echo "$result"
+          echo "### Sync result" >> "$GITHUB_STEP_SUMMARY"
+          echo "$result" >> "$GITHUB_STEP_SUMMARY"
